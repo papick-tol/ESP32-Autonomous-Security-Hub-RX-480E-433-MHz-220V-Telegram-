@@ -1,0 +1,197 @@
+esphome:
+  name: esp32-rx-480e-telegram
+  friendly_name: ESP32 rx-480e telegram
+
+  # Вмикаємо живлення для RX-480E одразу при старті
+  on_boot:
+    priority: 800 
+    then:
+      - switch.turn_on: rx_power_pin
+
+esp32:
+  board: nodemcu-32s
+  framework:
+    type: arduino
+
+substitutions:
+  wifi_ssid: "airforce"
+  wifi_password: "19papick70"
+  telegram_url: "https://api.telegram.org/bot<API KEY>/sendMessage"
+  chat_id: "<CHAT ID>"
+
+
+logger:
+api:
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: "${wifi_ssid}"
+  password: "${wifi_password}"
+  ap:
+    ssid: "Security-Hub Fallback"
+    password: "fallback_pass"
+
+captive_portal:
+web_server:
+  port: 80
+
+http_request:
+  id: telegram_api
+
+# ==========================================
+# ПРОГРАМНЕ ЖИВЛЕННЯ ДЛЯ RX-480E
+# ==========================================
+switch:
+  - platform: gpio
+    pin: GPIO27
+    name: "Живлення RX-480E"
+    id: rx_power_pin
+    restore_mode: ALWAYS_ON
+    internal: true # Приховано з інтерфейсу Home Assistant
+
+  # ВИХІД НА СИРЕНУ (Пін на правій стороні плати)
+
+  - platform: gpio
+    pin: GPIO16
+    name: "Вихід на сирену" 
+    id: alarm_output
+    restore_mode: ALWAYS_OFF
+
+binary_sensor:
+  # ==========================================
+  # АПАРАТНИЙ ТУМБЛЕР ОХОРОНИ (Пін на правій стороні плати)
+  # ==========================================
+  - platform: gpio
+    pin:
+      number: GPIO14
+      mode:
+        input: true
+        pullup: true
+      inverted: true 
+    name: "Стан охорони (Тумблер)"
+    id: security_toggle
+    filters: [delayed_on_off: 50ms]
+    on_press:
+      - http_request.post:
+          url: "${telegram_url}"
+          request_headers: { Content-Type: "application/json" } 
+          json: { chat_id: "${chat_id}", text: "🛡 Ha охороні (Тумблер)" }
+    on_release:
+      - http_request.post:
+          url: "${telegram_url}"
+          request_headers: { Content-Type: "application/json" } 
+          json: { chat_id: "${chat_id}", text: "🔓 Без охорони (Тумблер)" }
+      - switch.turn_off: alarm_output
+
+  # ==========================================
+  # БЛОК РАДІОДАТЧІКІВ 433 МГц (RX-480E) - "БУТЕРБРОД"
+  # ==========================================
+  - platform: gpio
+    pin: GPIO25
+    name: "Датчик 1 (D0)"
+    id: sensor_1
+    filters: [delayed_on_off: 10ms]
+    on_press:
+      - if:
+          condition: { binary_sensor.is_on: security_toggle }
+          then:
+            - switch.turn_on: alarm_output
+            - http_request.post:
+                url: "${telegram_url}"
+                request_headers: { Content-Type: "application/json" }
+                json: { chat_id: "${chat_id}", text: "🚨 Спрацювання датчику 1!" }
+    on_release:
+      - script.execute: check_all_quiet
+
+  - platform: gpio
+    pin: GPIO32
+    name: "Датчик 2 (D1)"
+    id: sensor_2
+    filters: [delayed_on_off: 10ms]
+    on_press:
+      - if:
+          condition: { binary_sensor.is_on: security_toggle }
+          then:
+            - switch.turn_on: alarm_output
+            - http_request.post:
+                url: "${telegram_url}"
+                request_headers: { Content-Type: "application/json" }
+                json: { chat_id: "${chat_id}", text: "⚠️ Спрацювання датчику 2!" }
+    on_release:
+      - script.execute: check_all_quiet
+
+  - platform: gpio
+    pin: GPIO12
+    name: "Датчик 3 (D2)"
+    id: sensor_3
+    filters: [delayed_on_off: 10ms]
+    on_press:
+      - if:
+          condition: { binary_sensor.is_on: security_toggle }
+          then:
+            - switch.turn_on: alarm_output
+            - http_request.post:
+                url: "${telegram_url}"
+                request_headers: { Content-Type: "application/json" }
+                json: { chat_id: "${chat_id}", text: "⚠️ Спрацювання датчику 3!" }
+    on_release:
+      - script.execute: check_all_quiet
+
+  - platform: gpio
+    pin: GPIO4
+    name: "Датчик 4 (D3)"
+    id: sensor_4
+    filters: [delayed_on_off: 10ms]
+    on_press:
+      - if:
+          condition: { binary_sensor.is_on: security_toggle }
+          then:
+            - switch.turn_on: alarm_output
+            - http_request.post:
+                url: "${telegram_url}"
+                request_headers: { Content-Type: "application/json" }
+                json: { chat_id: "${chat_id}", text: "🚨 Спрацювання датчику 4!" }
+    on_release:
+      - script.execute: check_all_quiet
+
+
+  # ==========================================
+  # ДАТЧИК НАЯВНОСТІ НАПРУГИ 220V (Пін на правій стороні плати)
+  # ==========================================
+  - platform: gpio
+    pin: 
+      number: GPIO33
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    name: "Наявність мережі 220V"
+    device_class: power
+    filters:
+      - delayed_on_off: 1s
+    on_press: 
+      - http_request.post:
+          url: "${telegram_url}"
+          request_headers: { Content-Type: "application/json" }
+          json: { chat_id: "${chat_id}", text: "✅ Світло з'явилося! (220V відновлено)" }
+    on_release: 
+      - http_request.post:
+          url: "${telegram_url}"
+          request_headers: { Content-Type: "application/json" }
+          json: { chat_id: "${chat_id}", text: "❌ Зникло світло! (220V відсутнє)" }
+
+script:
+  - id: check_all_quiet
+    mode: restart
+    then:
+      - delay: 1s 
+      - if:
+          condition:
+            and:
+              - binary_sensor.is_off: sensor_1
+              - binary_sensor.is_off: sensor_2
+              - binary_sensor.is_off: sensor_3
+              - binary_sensor.is_off: sensor_4
+          then:
+            - switch.turn_off: alarm_output
