@@ -1,4 +1,5 @@
 
+
 Автономний охоронний хаб на базі мікроконтролера **ESP32 (38-pin)** з приймачем **RX-480E (433 МГц)**, контролем наявності мережі **220 В**, виходом на сирену, локальним веб-інтерфейсом (`web_server`) та прямими сповіщеннями в **Telegram** через `http_request` без залежності від хмарних сервісів розумного дому.
 
 ## Можливості
@@ -14,9 +15,8 @@
 
 * **Мікроконтролер:** плата на базі **ESP32 (38-pin)** (наприклад, NodeMCU-32S) на перехідній платі.
 * **RF-модуль:** **RX-480E** (433 МГц).
-* **Контроль 220 В** AC 220V 1/3/8 Channel MCU TTL Level 1 Ch
-![Optocoupler Isolation Test Board Isolated Detection Tester PLC Processors Module] (AC220VOptocoupler.JPG)
-
+* **Контроль 220 В** AC 220V 1/3/8 Channel MCU TTL Level 1 Ch Optocoupler Isolation Test Board Isolated Detection Tester PLC Processors Module
+<img width="329" height="332" alt="AC220VOptocoupler" src="https://github.com/user-attachments/assets/a1b3b22d-c3dc-40d3-9d39-b392b46186ac" />
 | Сигнал / Призначення | Контакт на RX-480E | Пін ESP32 / Перехідної плати | Примітки |
 | :--- | :--- | :--- | :--- |
 | Живлення RX-480E | `+V` (`VCC`) | `GPIO27` (`IO27`) | Програмне керування живленням приймача |
