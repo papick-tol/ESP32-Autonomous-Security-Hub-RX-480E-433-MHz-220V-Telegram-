@@ -14,10 +14,10 @@ esp32:
     type: arduino
 
 substitutions:
-  wifi_ssid: "airforce"
-  wifi_password: "19papick70"
-  telegram_url: "https://api.telegram.org/bot<API KEY>/sendMessage"
-  chat_id: "<CHAT ID>"
+  wifi_ssid: "<your WiFi SSID>"
+  wifi_password: "your WiFi PASSWORD"
+  telegram_url: "https://api.telegram.org/bot<your API KEY>/sendMessage"
+  chat_id: "<your CHAT ID>"
 
 
 logger:
