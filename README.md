@@ -40,3 +40,29 @@
 3. Натисніть **API Token** (або скопіюйте рядок після `Use this token to access the HTTP API:`) — він матиме вигляд:
    ```text
    123456789:ABCdefGHIjklMNOpqrSTUvwxYZ
+4. Обов'язково відкрийте створеного бота в Telegram і натисніть Start (або надішліть /start), інакше він не зможе надсилати вам повідомлення.
+
+## Як дізнатися chat_id (особистий або групи)
+Через сервісних ботів:
+
+    Особистий chat_id: відкрийте @userinfobot або @getidsbot, натисніть Start і скопіюйте числовий ID (наприклад, 1196399284).
+
+    ID групи: додайте бота (або @getidsbot / @RawDataBot) у потрібну групу та надішліть будь-яке повідомлення. ID групи зазвичай від'ємний (наприклад, -1001234567890).
+
+## Перевірка токена і chat_id перед прошивкою
+
+Перед заливкою конфігурації в ESP32 зручно перевірити зв'язок напряму через PowerShell:
+$Token = "123456789:ABCdefGHIjklMNOpqrSTUvwxYZ"
+$ChatId = "1196399284"
+$Message = "Тест ESP32 Security Hub: зв'язок з Telegram працює"
+
+$Body = @{
+    chat_id = $ChatId
+    text    = $Message
+} | ConvertTo-Json
+
+Invoke-RestMethod -Uri "[https://api.telegram.org/bot$Token/sendMessage](https://api.telegram.org/bot$Token/sendMessage)" `
+  -Method Post `
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($Body))
+  
