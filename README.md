@@ -14,7 +14,8 @@
 
 * **Мікроконтролер:** плата на базі **ESP32 (38-pin)** (наприклад, NodeMCU-32S) на перехідній платі.
 * **RF-модуль:** **RX-480E** (433 МГц).
-* **Контроль 220 В** **AC 220V 1/3/8 Channel MCU TTL Level 1 Ch Optocoupler Isolation Test Board Isolated Detection Tester PLC Processors Module**
+* **Контроль 220 В** AC 220V 1/3/8 Channel MCU TTL Level 1 Ch Optocoupler Isolation Test Board Isolated Detection Tester PLC Processors Module
+
 | Сигнал / Призначення | Контакт на RX-480E | Пін ESP32 / Перехідної плати | Примітки |
 | :--- | :--- | :--- | :--- |
 | Живлення RX-480E | `+V` (`VCC`) | `GPIO27` (`IO27`) | Програмне керування живленням приймача |
